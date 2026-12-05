@@ -17,7 +17,6 @@ import com.ruoyi.common.core.domain.BaseEntity;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class CampusArea extends BaseEntity
 {
     private static final long serialVersionUID = 1L;

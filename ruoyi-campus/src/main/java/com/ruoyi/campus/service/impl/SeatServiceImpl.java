@@ -2,18 +2,23 @@ package com.ruoyi.campus.service.impl;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
+import com.alibaba.fastjson2.JSON;
 import com.ruoyi.campus.domain.CampusArea;
 import com.ruoyi.campus.mapper.CampusAreaMapper;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import com.ruoyi.campus.mapper.SeatMapper;
 import com.ruoyi.campus.domain.Seat;
 import com.ruoyi.campus.service.ISeatService;
 import org.springframework.transaction.annotation.Transactional;
+
+import static com.ruoyi.common.constant.CacheConstants.SEAT_KEY;
 
 /**
  * 座位管理Service业务层处理
@@ -30,6 +35,9 @@ public class SeatServiceImpl implements ISeatService
     @Autowired
     private CampusAreaMapper campusAreaMapper;
 
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
+
     /**
      * 查询座位管理
      * 
@@ -37,9 +45,16 @@ public class SeatServiceImpl implements ISeatService
      * @return 座位管理
      */
     @Override
-    public Seat selectSeatById(Long id)
-    {
-        return seatMapper.selectSeatById(id);
+    public Seat selectSeatById(Long id) {
+        String key = SEAT_KEY + "detail:" + id;
+        String json = stringRedisTemplate.opsForValue().get(key);
+        if (json != null)
+            return JSON.parseObject(json, Seat.class);
+        Seat seat = seatMapper.selectSeatById(id);
+        if (seat != null) {
+            stringRedisTemplate.opsForValue().set(key, JSON.toJSONString(seat), 10, TimeUnit.MINUTES);
+        }
+        return seat;
     }
 
     /**
@@ -49,8 +64,7 @@ public class SeatServiceImpl implements ISeatService
      * @return 座位管理
      */
     @Override
-    public List<Seat> selectSeatList(Seat seat)
-    {
+    public List<Seat> selectSeatList(Seat seat) {
         return seatMapper.selectSeatList(seat);
     }
 
@@ -62,8 +76,7 @@ public class SeatServiceImpl implements ISeatService
      */
     @Override
     @Transactional
-    public int insertSeat(Seat seat)
-    {
+    public int insertSeat(Seat seat) {
         if(seat.getAreaId() == null || seat.getFloorNo() == null)
             throw new ServiceException("区域ID和楼层号不能为空");
 
@@ -109,10 +122,13 @@ public class SeatServiceImpl implements ISeatService
      * @return 结果
      */
     @Override
-    public int updateSeat(Seat seat)
-    {
+    public int updateSeat(Seat seat) {
         seat.setUpdateTime(DateUtils.getNowDate());
-        return seatMapper.updateSeat(seat);
+        int rows = seatMapper.updateSeat(seat);
+        if (rows > 0) {
+            stringRedisTemplate.delete(SEAT_KEY + "detail:" + seat.getId());
+        }
+        return rows;
     }
 
     /**
@@ -122,9 +138,14 @@ public class SeatServiceImpl implements ISeatService
      * @return 结果
      */
     @Override
-    public int deleteSeatByIds(Long[] ids)
-    {
-        return seatMapper.deleteSeatByIds(ids);
+    public int deleteSeatByIds(Long[] ids) {
+        int rows = seatMapper.deleteSeatByIds(ids);
+        if (rows > 0) {
+            for (Long id : ids) {
+                stringRedisTemplate.delete(SEAT_KEY + "detail:" + id);
+            }
+        }
+        return rows;
     }
 
     /**
@@ -134,8 +155,7 @@ public class SeatServiceImpl implements ISeatService
      * @return 结果
      */
     @Override
-    public int deleteSeatById(Long id)
-    {
-        return seatMapper.deleteSeatById(id);
+    public int deleteSeatById(Long id) {
+        return deleteSeatByIds(new Long[]{id});
     }
 }

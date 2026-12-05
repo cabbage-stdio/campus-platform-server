@@ -1,5 +1,6 @@
 package com.ruoyi.campus.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.campus.domain.SeatBookingItem;
 
@@ -74,4 +75,46 @@ public interface SeatBookingItemMapper
      * @return 座位预约时段明细
      */
     List<SeatBookingItem> selectByBookingIds(List<Long> bookingIds);
+
+    /**
+     * 签到
+     * @param id
+     * @param userId
+     * @param now
+     * @return
+     */
+    int checkin(Long id,Long userId,Date now);
+
+    /**
+     * 签退
+     * @param id
+     * @param userId
+     * @param now
+     * @return
+     */
+    int checkout(Long id,Long userId,Date now);
+
+    /**
+     * 查询需要自动处理的时段，每次最多处理 100 条
+     * @param now
+     * @return
+     */
+    List<SeatBookingItem> selectDueItems(Date now);
+
+    /**
+     * 如果过期则取消预约
+     * @param id
+     * @param now
+     * @return
+     */
+    int timeoutIfDue(Long id,Date now);
+
+    /**
+     * 时间到则完成预约
+     * @param id
+     * @param now
+     * @return
+     */
+    int finishIfDue(Long id, Date now);
+
 }

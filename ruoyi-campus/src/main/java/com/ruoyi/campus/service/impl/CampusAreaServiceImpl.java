@@ -2,14 +2,18 @@ package com.ruoyi.campus.service.impl;
 
 import java.util.List;
 
+import com.alibaba.fastjson2.JSON;
 import com.ruoyi.campus.mapper.RepairDeviceMapper;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import com.ruoyi.campus.mapper.CampusAreaMapper;
 import com.ruoyi.campus.domain.CampusArea;
 import com.ruoyi.campus.service.ICampusAreaService;
+
+import static com.ruoyi.common.constant.CacheConstants.AREA_KEY;
 
 /**
  * 校园区域Service业务层处理
@@ -25,6 +29,9 @@ public class CampusAreaServiceImpl implements ICampusAreaService
 
     @Autowired
     private RepairDeviceMapper repairDeviceMapper;
+
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
 
     /**
      * 查询校园区域
@@ -47,7 +54,16 @@ public class CampusAreaServiceImpl implements ICampusAreaService
     @Override
     public List<CampusArea> selectCampusAreaList(CampusArea campusArea)
     {
-        return campusAreaMapper.selectCampusAreaList(campusArea);
+        // 从Redis中获取缓存数据
+        String json = stringRedisTemplate.opsForValue().get(AREA_KEY);
+        if(json!=null)
+            return JSON.parseArray(json, CampusArea.class);
+        // 如果Redis中没有缓存数据，则从数据库中查询
+        List<CampusArea> campusAreas = campusAreaMapper.selectCampusAreaList(campusArea);
+        // 将查询结果缓存到Redis中
+        stringRedisTemplate.opsForValue().set(AREA_KEY,JSON.toJSONString(campusAreas));
+
+        return campusAreas;
     }
 
     /**

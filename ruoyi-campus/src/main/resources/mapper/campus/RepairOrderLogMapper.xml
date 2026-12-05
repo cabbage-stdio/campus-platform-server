@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.campus.mapper.RepairOrderLogMapper">
+    
+    <resultMap type="RepairOrderLog" id="RepairOrderLogResult">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="actionType"    column="action_type"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operatorName"    column="operator_name"    />
+        <result property="beforeStatus"    column="before_status"    />
+        <result property="afterStatus"    column="after_status"    />
+        <result property="beforeAssigneeId"    column="before_assignee_id"    />
+        <result property="afterAssigneeId"    column="after_assignee_id"    />
+        <result property="content"    column="content"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectRepairOrderLogVo">
+        select id, order_id, action_type, operator_id, operator_name, before_status, after_status, before_assignee_id, after_assignee_id, content, create_time from repair_order_log
+    </sql>
+
+    <select id="selectRepairOrderLogList" parameterType="RepairOrderLog" resultMap="RepairOrderLogResult">
+        <include refid="selectRepairOrderLogVo"/>
+        <where>  
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="actionType != null  and actionType != ''"> and action_type = #{actionType}</if>
+            <if test="operatorId != null "> and operator_id = #{operatorId}</if>
+            <if test="operatorName != null  and operatorName != ''"> and operator_name like concat('%', #{operatorName}, '%')</if>
+            <if test="beforeStatus != null  and beforeStatus != ''"> and before_status = #{beforeStatus}</if>
+            <if test="afterStatus != null  and afterStatus != ''"> and after_status = #{afterStatus}</if>
+            <if test="beforeAssigneeId != null "> and before_assignee_id = #{beforeAssigneeId}</if>
+            <if test="afterAssigneeId != null "> and after_assignee_id = #{afterAssigneeId}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+        </where>
+    </select>
+    
+    <select id="selectRepairOrderLogById" parameterType="Long" resultMap="RepairOrderLogResult">
+        <include refid="selectRepairOrderLogVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectLatestLog" resultMap="RepairOrderLogResult">
+        <include refid="selectRepairOrderLogVo"/>
+        where order_id = #{orderId}
+        and action_type = #{actionType}
+        order by create_time desc
+        limit 1
+    </select>
+
+    <insert id="insertRepairOrderLog" parameterType="RepairOrderLog" useGeneratedKeys="true" keyProperty="id">
+        insert into repair_order_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">order_id,</if>
+            <if test="actionType != null and actionType != ''">action_type,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operatorName != null and operatorName != ''">operator_name,</if>
+            <if test="beforeStatus != null">before_status,</if>
+            <if test="afterStatus != null and afterStatus != ''">after_status,</if>
+            <if test="beforeAssigneeId != null">before_assignee_id,</if>
+            <if test="afterAssigneeId != null">after_assignee_id,</if>
+            <if test="content != null">content,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">#{orderId},</if>
+            <if test="actionType != null and actionType != ''">#{actionType},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operatorName != null and operatorName != ''">#{operatorName},</if>
+            <if test="beforeStatus != null">#{beforeStatus},</if>
+            <if test="afterStatus != null and afterStatus != ''">#{afterStatus},</if>
+            <if test="beforeAssigneeId != null">#{beforeAssigneeId},</if>
+            <if test="afterAssigneeId != null">#{afterAssigneeId},</if>
+            <if test="content != null">#{content},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRepairOrderLog" parameterType="RepairOrderLog">
+        update repair_order_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="actionType != null and actionType != ''">action_type = #{actionType},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="operatorName != null and operatorName != ''">operator_name = #{operatorName},</if>
+            <if test="beforeStatus != null">before_status = #{beforeStatus},</if>
+            <if test="afterStatus != null and afterStatus != ''">after_status = #{afterStatus},</if>
+            <if test="beforeAssigneeId != null">before_assignee_id = #{beforeAssigneeId},</if>
+            <if test="afterAssigneeId != null">after_assignee_id = #{afterAssigneeId},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRepairOrderLogById" parameterType="Long">
+        delete from repair_order_log where id = #{id}
+    </delete>
+
+    <delete id="deleteRepairOrderLogByIds" parameterType="String">
+        delete from repair_order_log where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

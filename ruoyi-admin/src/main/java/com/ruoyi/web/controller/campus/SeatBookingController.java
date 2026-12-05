@@ -121,6 +121,12 @@ public class SeatBookingController extends BaseController
         return getDataTable(list);
     }
 
+    /**
+     * 管理员取消座位预约
+     * @param id
+     * @param dto
+     * @return
+     */
     @PreAuthorize("@ss.hasPermi('campus:booking:manage')")
     @Log(title = "管理员取消座位预约", businessType = BusinessType.UPDATE)
     @PutMapping("/{id}/admin/cancel")
@@ -130,6 +136,12 @@ public class SeatBookingController extends BaseController
         return toAjax(seatBookingService.adminCancelBooking(id, dto));
     }
 
+    /**
+     * 管理员修改预约备注
+     * @param id
+     * @param dto
+     * @return
+     */
     @PreAuthorize("@ss.hasPermi('campus:booking:manage')")
     @Log(title = "管理员修改预约备注", businessType = BusinessType.UPDATE)
     @PutMapping("/{id}/admin/remark")
@@ -137,6 +149,30 @@ public class SeatBookingController extends BaseController
             @PathVariable("id") Long id,
             @Valid @RequestBody SeatBookingRemarkDTO dto) {
         return toAjax(seatBookingService.updateBookingRemark(id, dto.getRemark()));
+    }
+
+    /**
+     * 座位签到
+     * @param id
+     * @return
+     */
+    @PreAuthorize("@ss.hasPermi('campus:booking:checkIn')")
+    @Log(title = "座位签到", businessType = BusinessType.UPDATE)
+    @PutMapping("/items/{id}/check-in")
+    public AjaxResult checkIn(@PathVariable Long id) {
+        return toAjax(seatBookingService.checkIn(id));
+    }
+
+    /**
+     * 座位签退
+     * @param id
+     * @return
+     */
+    @PreAuthorize("@ss.hasPermi('campus:booking:checkout')")
+    @Log(title = "座位签退", businessType = BusinessType.UPDATE)
+    @PutMapping("/items/{id}/check-out")
+    public AjaxResult checkOut(@PathVariable Long id) {
+        return toAjax(seatBookingService.checkOut(id));
     }
 
 

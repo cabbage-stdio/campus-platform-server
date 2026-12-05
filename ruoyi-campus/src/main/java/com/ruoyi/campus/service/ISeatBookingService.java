@@ -88,9 +88,39 @@ public interface ISeatBookingService
      */
     int cancelBooking(Long id, SeatBookingCancelDTO seatBookingCancelDTO);
 
+    /**
+     * 获取当前用户的所有座位预约
+     * @return
+     */
     List<MySeatBookingVO> getMyBookings();
 
+    /**
+     * 管理员取消座位预约
+     * @param bookingId
+     * @param dto
+     * @return
+     */
     int adminCancelBooking(Long bookingId, SeatBookingCancelDTO dto);
+    /**
+     * 更新座位预约备注
+     * @param bookingId
+     * @param remark
+     * @return
+     */
 
     int updateBookingRemark(Long bookingId, String remark);
+
+    /**
+     * 座位签到
+     * @param itemId
+     * @return
+     */
+    int checkIn(Long itemId);
+
+    /**
+     * 座位签退
+     * @param itemId
+     * @return
+     */
+    int checkOut(Long itemId);
 }

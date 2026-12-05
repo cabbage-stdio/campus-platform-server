@@ -40,6 +40,24 @@ public class SeatBookingItem extends BaseEntity
     /** 实际结束时间 */
     private Date endTime;
 
+    /** 状态 */
+    private String status;
+
+    /** 签到截止时间 */
+    private Date checkinDeadline;
+
+    /** 签到时间 */
+    private Date checkinTime;
+
+    /** 签退时间 */
+    private Date checkoutTime;
+
+    /** 完成时间 */
+    private Date finishTime;
+
+    /** 完成原因 */
+    private String finishReason;
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)

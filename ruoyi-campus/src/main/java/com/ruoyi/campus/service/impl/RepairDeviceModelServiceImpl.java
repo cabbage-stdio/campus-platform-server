@@ -1,15 +1,20 @@
 package com.ruoyi.campus.service.impl;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
+import com.alibaba.fastjson2.JSON;
 import com.ruoyi.campus.mapper.RepairDeviceMapper;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import com.ruoyi.campus.mapper.RepairDeviceModelMapper;
 import com.ruoyi.campus.domain.RepairDeviceModel;
 import com.ruoyi.campus.service.IRepairDeviceModelService;
+
+import static com.ruoyi.common.constant.CacheConstants.REPAIR_DEVICE_MODEL_KEY;
 
 /**
  * 设备型号Service业务层处理
@@ -26,6 +31,9 @@ public class RepairDeviceModelServiceImpl implements IRepairDeviceModelService
     @Autowired
     private RepairDeviceMapper repairDeviceMapper;
 
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
+
     /**
      * 查询设备型号
      * 
@@ -33,9 +41,18 @@ public class RepairDeviceModelServiceImpl implements IRepairDeviceModelService
      * @return 设备型号
      */
     @Override
-    public RepairDeviceModel selectRepairDeviceModelById(Long id)
-    {
-        return repairDeviceModelMapper.selectRepairDeviceModelById(id);
+    public RepairDeviceModel selectRepairDeviceModelById(Long id) {
+        // 尝试从Redis缓存中获取设备型号数据
+        String key = REPAIR_DEVICE_MODEL_KEY + "detail:" + id;
+        String json = stringRedisTemplate.opsForValue().get(key);
+        if(json!=null)
+            return JSON.parseObject(json, RepairDeviceModel.class);
+
+        RepairDeviceModel repairDeviceModel = repairDeviceModelMapper.selectRepairDeviceModelById(id);
+        if (repairDeviceModel != null) {
+            stringRedisTemplate.opsForValue().set(key, JSON.toJSONString(repairDeviceModel), 10, TimeUnit.MINUTES);
+        }
+        return repairDeviceModel;
     }
 
     /**
@@ -73,7 +90,11 @@ public class RepairDeviceModelServiceImpl implements IRepairDeviceModelService
     public int updateRepairDeviceModel(RepairDeviceModel repairDeviceModel)
     {
         repairDeviceModel.setUpdateTime(DateUtils.getNowDate());
-        return repairDeviceModelMapper.updateRepairDeviceModel(repairDeviceModel);
+        int rows = repairDeviceModelMapper.updateRepairDeviceModel(repairDeviceModel);
+        if (rows > 0) {
+            stringRedisTemplate.delete(REPAIR_DEVICE_MODEL_KEY + "detail:" + repairDeviceModel.getId());
+        }
+        return rows;
     }
 
     /**
@@ -89,7 +110,13 @@ public class RepairDeviceModelServiceImpl implements IRepairDeviceModelService
             if(repairDeviceMapper.countDeviceByModelId(id)>0)
                 throw new ServiceException( "型号ID为" + id + "的型号正在被设备使用，不能删除");
         }
-        return repairDeviceModelMapper.deleteRepairDeviceModelByIds(ids);
+        int rows = repairDeviceModelMapper.deleteRepairDeviceModelByIds(ids);
+        if (rows > 0) {
+            for (Long id : ids) {
+                stringRedisTemplate.delete(REPAIR_DEVICE_MODEL_KEY + "detail:" + id);
+            }
+        }
+        return rows;
     }
 
     /**
@@ -99,8 +126,7 @@ public class RepairDeviceModelServiceImpl implements IRepairDeviceModelService
      * @return 结果
      */
     @Override
-    public int deleteRepairDeviceModelById(Long id)
-    {
+    public int deleteRepairDeviceModelById(Long id) {
         return deleteRepairDeviceModelByIds(new Long[]{id});
     }
 }

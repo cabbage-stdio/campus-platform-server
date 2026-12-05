@@ -1,18 +1,23 @@
 package com.ruoyi.campus.service.impl;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
+import com.alibaba.fastjson2.JSON;
 import com.ruoyi.campus.mapper.CampusAreaMapper;
 import com.ruoyi.campus.mapper.RepairDeviceModelMapper;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.campus.mapper.RepairDeviceMapper;
 import com.ruoyi.campus.domain.RepairDevice;
 import com.ruoyi.campus.service.IRepairDeviceService;
+
+import static com.ruoyi.common.constant.CacheConstants.REPAIR_DEVICE_KEY;
 
 /**
  * 设备信息Service业务层处理
@@ -32,6 +37,9 @@ public class RepairDeviceServiceImpl implements IRepairDeviceService
     @Autowired
     private CampusAreaMapper campusAreaMapper;
 
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
+
     /**
      * 查询设备信息
      * 
@@ -39,9 +47,17 @@ public class RepairDeviceServiceImpl implements IRepairDeviceService
      * @return 设备信息
      */
     @Override
-    public RepairDevice selectRepairDeviceById(Long id)
-    {
-        return repairDeviceMapper.selectRepairDeviceById(id);
+    public RepairDevice selectRepairDeviceById(Long id) {
+        String key = REPAIR_DEVICE_KEY + "detail:" + id;
+        String json = stringRedisTemplate.opsForValue().get(key);
+        if (json != null) {
+            return JSON.parseObject(json, RepairDevice.class);
+        }
+        RepairDevice repairDevice = repairDeviceMapper.selectRepairDeviceById(id);
+        if (repairDevice != null) {
+            stringRedisTemplate.opsForValue().set(key, JSON.toJSONString(repairDevice), 10, TimeUnit.MINUTES);
+        }
+        return repairDevice;
     }
 
     /**
@@ -91,6 +107,7 @@ public class RepairDeviceServiceImpl implements IRepairDeviceService
         {
             throw new IllegalStateException("生成设备编号失败");
         }
+
         return rows;
     }
 
@@ -112,7 +129,12 @@ public class RepairDeviceServiceImpl implements IRepairDeviceService
 
         repairDevice.setUpdateBy(SecurityUtils.getUsername());
         repairDevice.setUpdateTime(DateUtils.getNowDate());
-        return repairDeviceMapper.updateRepairDevice(repairDevice);
+
+        int rows = repairDeviceMapper.updateRepairDevice(repairDevice);
+        if (rows > 0) {
+            stringRedisTemplate.delete(REPAIR_DEVICE_KEY + "detail:" + repairDevice.getId());
+        }
+        return rows;
     }
 
     /**
@@ -122,9 +144,14 @@ public class RepairDeviceServiceImpl implements IRepairDeviceService
      * @return 结果
      */
     @Override
-    public int deleteRepairDeviceByIds(Long[] ids)
-    {
-        return repairDeviceMapper.deleteRepairDeviceByIds(ids);
+    public int deleteRepairDeviceByIds(Long[] ids) {
+        int rows = repairDeviceMapper.deleteRepairDeviceByIds(ids);
+        if (rows > 0) {
+            for (Long id : ids) {
+                stringRedisTemplate.delete(REPAIR_DEVICE_KEY + "detail:" + id);
+            }
+        }
+        return rows;
     }
 
     /**
@@ -134,8 +161,7 @@ public class RepairDeviceServiceImpl implements IRepairDeviceService
      * @return 结果
      */
     @Override
-    public int deleteRepairDeviceById(Long id)
-    {
-        return repairDeviceMapper.deleteRepairDeviceById(id);
+    public int deleteRepairDeviceById(Long id) {
+        return deleteRepairDeviceByIds(new Long[]{id});
     }
 }

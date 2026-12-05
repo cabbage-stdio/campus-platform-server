@@ -83,4 +83,11 @@ public interface SeatSlotOccupancyMapper
      * @return 结果
      */
     public int deleteByBookingId(Long bookingId);
+
+    /**
+     * 根据预约项id删除座位有效时段占用
+     * @param bookingItemId
+     * @return
+     */
+    public int deleteByBookingItemId(Long bookingItemId,Long bookingId);
 }

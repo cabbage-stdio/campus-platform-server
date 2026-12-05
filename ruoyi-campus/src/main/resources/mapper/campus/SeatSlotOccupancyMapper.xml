@@ -105,4 +105,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         DELETE FROM seat_slot_occupancy
         WHERE booking_id = #{bookingId}
     </delete>
+    <delete id="deleteByBookingItemId">
+        DELETE FROM seat_slot_occupancy
+        WHERE booking_item_id = #{bookingItemId}
+        AND booking_id = #{bookingId}
+    </delete>
 </mapper>

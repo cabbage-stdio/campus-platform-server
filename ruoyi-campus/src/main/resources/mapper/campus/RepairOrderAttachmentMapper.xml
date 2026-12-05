@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.campus.mapper.RepairOrderAttachmentMapper">
+    
+    <resultMap type="RepairOrderAttachment" id="RepairOrderAttachmentResult">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="logId"    column="log_id"    />
+        <result property="attachmentType"    column="attachment_type"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="fileUrl"    column="file_url"    />
+        <result property="fileSize"    column="file_size"    />
+        <result property="mimeType"    column="mime_type"    />
+        <result property="uploaderId"    column="uploader_id"    />
+        <result property="sortOrder"    column="sort_order"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectRepairOrderAttachmentVo">
+        select id, order_id, log_id, attachment_type, file_name, file_url, file_size, mime_type, uploader_id, sort_order, create_time from repair_order_attachment
+    </sql>
+
+    <select id="selectRepairOrderAttachmentList" parameterType="RepairOrderAttachment" resultMap="RepairOrderAttachmentResult">
+        <include refid="selectRepairOrderAttachmentVo"/>
+        <where>  
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="attachmentType != null  and attachmentType != ''"> and attachment_type = #{attachmentType}</if>
+            <if test="fileName != null  and fileName != ''"> and file_name like concat('%', #{fileName}, '%')</if>
+            <if test="fileUrl != null  and fileUrl != ''"> and file_url = #{fileUrl}</if>
+            <if test="fileSize != null "> and file_size = #{fileSize}</if>
+            <if test="mimeType != null  and mimeType != ''"> and mime_type = #{mimeType}</if>
+            <if test="uploaderId != null "> and uploader_id = #{uploaderId}</if>
+            <if test="sortOrder != null "> and sort_order = #{sortOrder}</if>
+        </where>
+    </select>
+    
+    <select id="selectRepairOrderAttachmentById" parameterType="Long" resultMap="RepairOrderAttachmentResult">
+        <include refid="selectRepairOrderAttachmentVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectRepairOrderAttachmentByOrderId"
+            resultMap="RepairOrderAttachmentResult">
+
+        <include refid="selectRepairOrderAttachmentVo"/>
+
+        where order_id = #{orderId}
+        and attachment_type in ('0', '1', '2')
+
+        order by sort_order, id
+    </select>
+
+    <insert id="insertRepairOrderAttachment" parameterType="RepairOrderAttachment" useGeneratedKeys="true" keyProperty="id">
+        insert into repair_order_attachment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">order_id,</if>
+            <if test="logId != null">log_id,</if>
+            <if test="attachmentType != null and attachmentType != ''">attachment_type,</if>
+            <if test="fileName != null and fileName != ''">file_name,</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="mimeType != null">mime_type,</if>
+            <if test="uploaderId != null">uploader_id,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">#{orderId},</if>
+            <if test="logId != null">#{logId},</if>
+            <if test="attachmentType != null and attachmentType != ''">#{attachmentType},</if>
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="fileUrl != null and fileUrl != ''">#{fileUrl},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="mimeType != null">#{mimeType},</if>
+            <if test="uploaderId != null">#{uploaderId},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRepairOrderAttachment" parameterType="RepairOrderAttachment">
+        update repair_order_attachment
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="logId != null">log_id = #{logId},</if>
+            <if test="attachmentType != null and attachmentType != ''">attachment_type = #{attachmentType},</if>
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url = #{fileUrl},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="mimeType != null">mime_type = #{mimeType},</if>
+            <if test="uploaderId != null">uploader_id = #{uploaderId},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRepairOrderAttachmentById" parameterType="Long">
+        delete from repair_order_attachment where id = #{id}
+    </delete>
+
+    <delete id="deleteRepairOrderAttachmentByIds" parameterType="String">
+        delete from repair_order_attachment where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

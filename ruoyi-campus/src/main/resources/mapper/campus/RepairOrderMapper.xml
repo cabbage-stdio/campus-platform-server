@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.campus.mapper.RepairOrderMapper">
+    
+    <resultMap type="RepairOrder" id="RepairOrderResult">
+        <result property="id"    column="id"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="reporterId"    column="reporter_id"    />
+        <result property="contactPhone"    column="contact_phone"    />
+        <result property="reportedItemName"    column="reported_item_name"    />
+        <result property="faultType"    column="fault_type"    />
+        <result property="areaId"    column="area_id"    />
+        <result property="floorNo"    column="floor_no"    />
+        <result property="locationDetail"    column="location_detail"    />
+        <result property="description"    column="description"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="status"    column="status"    />
+        <result property="assigneeId"    column="assignee_id"    />
+        <result property="dispatcherId"    column="dispatcher_id"    />
+        <result property="dispatchTime"    column="dispatch_time"    />
+        <result property="acceptTime"    column="accept_time"    />
+        <result property="repairResult"    column="repair_result"    />
+        <result property="repairFinishTime"    column="repair_finish_time"    />
+        <result property="completedTime"    column="completed_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectRepairOrderVo">
+        select id, order_no, reporter_id, contact_phone, reported_item_name, fault_type, area_id, floor_no, location_detail, description, device_id, status, assignee_id, dispatcher_id, dispatch_time, accept_time, repair_result, repair_finish_time, completed_time, create_by, create_time, update_by, update_time, remark from repair_order
+    </sql>
+
+    <sql id="reworkPendingColumn">
+        case
+        when o.status in ('1', '2')
+             and coalesce(
+                 (
+                     select l.action_type
+                     from repair_order_log l
+                     where l.order_id = o.id
+                       and l.action_type in ('REOPEN', 'REPAIR')
+                     order by l.id desc
+                     limit 1
+                 ),
+                 ''
+             ) = 'REOPEN'
+        then 1
+        else 0
+    end as rework_pending
+    </sql>
+
+    <select id="selectRepairOrderList"
+            parameterType="RepairOrder"
+            resultType="com.ruoyi.campus.vo.RepairOrderDetailVO">
+
+        select o.*,
+        ru.nick_name as reporter_name,
+        au.nick_name as assignee_name,
+        a.area_name as area_name,
+        <include refid="reworkPendingColumn"/>
+
+        from repair_order o
+        left join sys_user ru on ru.user_id = o.reporter_id
+        left join sys_user au on au.user_id = o.assignee_id
+        left join campus_area a on a.id = o.area_id
+
+        <where>
+            <if test="orderNo != null and orderNo != ''">
+                and o.order_no = #{orderNo}
+            </if>
+            <if test="reporterId != null">
+                and o.reporter_id = #{reporterId}
+            </if>
+            <if test="reportedItemName != null and reportedItemName != ''">
+                and o.reported_item_name like concat('%', #{reportedItemName}, '%')
+            </if>
+            <if test="faultType != null and faultType != ''">
+                and o.fault_type = #{faultType}
+            </if>
+            <if test="areaId != null">
+                and o.area_id = #{areaId}
+            </if>
+            <if test="status != null and status != ''">
+                and o.status = #{status}
+            </if>
+            <if test="assigneeId != null">
+                and o.assignee_id = #{assigneeId}
+            </if>
+            <if test="params.beginCreateTime != null
+          and params.beginCreateTime != ''">
+                and o.create_time &gt;= #{params.beginCreateTime}
+            </if>
+
+            <if test="params.endCreateTime != null
+          and params.endCreateTime != ''">
+                and o.create_time &lt;= #{params.endCreateTime}
+            </if>
+
+        </where>
+        order by o.create_time desc
+    </select>
+
+    <select id="selectRepairOrderDetailById"
+            resultType="com.ruoyi.campus.vo.RepairOrderDetailVO"
+            parameterType="long">
+
+        select o.*,
+        ru.nick_name as reporter_name,
+        au.nick_name as assignee_name,
+        a.area_name as area_name,
+        au.phonenumber as phone_number,
+        <include refid="reworkPendingColumn"/>
+
+        from repair_order o
+        left join sys_user ru on ru.user_id = o.reporter_id
+        left join sys_user au on au.user_id = o.assignee_id
+        left join campus_area a on a.id = o.area_id
+
+        where o.id = #{id}
+    </select>
+
+    <select id="getRepairTechnician"
+            resultType="com.ruoyi.campus.vo.RepairTechnicianVO"
+            parameterType="long">
+        select u.user_id, u.nick_name, u.phonenumber
+        from sys_user u
+                 inner join sys_user_role ur on ur.user_id = u.user_id
+                 inner join sys_role r on r.role_id = ur.role_id
+        where ur.role_id = #{id}
+          and u.status = '0'
+          and u.del_flag = '0'
+          and r.status = '0'
+          and r.del_flag = '0'
+    </select>
+    <select id="countRepairTechnician" resultType="int">
+        select count(1)
+        from sys_user u
+                 inner join sys_user_role ur on ur.user_id = u.user_id
+                 inner join sys_role r on r.role_id = ur.role_id
+        where u.user_id = #{userId}
+          and ur.role_id = #{roleId}
+          and u.status = '0'
+          and u.del_flag = '0'
+          and r.status = '0'
+          and r.del_flag = '0'
+    </select>
+
+    <insert id="insertRepairOrder" parameterType="RepairOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into repair_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null">order_no,</if>
+            <if test="reporterId != null">reporter_id,</if>
+            <if test="contactPhone != null and contactPhone != ''">contact_phone,</if>
+            <if test="reportedItemName != null and reportedItemName != ''">reported_item_name,</if>
+            <if test="faultType != null and faultType != ''">fault_type,</if>
+            <if test="areaId != null">area_id,</if>
+            <if test="floorNo != null">floor_no,</if>
+            <if test="locationDetail != null and locationDetail != ''">location_detail,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="status != null">status,</if>
+            <if test="assigneeId != null">assignee_id,</if>
+            <if test="dispatcherId != null">dispatcher_id,</if>
+            <if test="dispatchTime != null">dispatch_time,</if>
+            <if test="acceptTime != null">accept_time,</if>
+            <if test="repairResult != null">repair_result,</if>
+            <if test="repairFinishTime != null">repair_finish_time,</if>
+            <if test="completedTime != null">completed_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="reporterId != null">#{reporterId},</if>
+            <if test="contactPhone != null and contactPhone != ''">#{contactPhone},</if>
+            <if test="reportedItemName != null and reportedItemName != ''">#{reportedItemName},</if>
+            <if test="faultType != null and faultType != ''">#{faultType},</if>
+            <if test="areaId != null">#{areaId},</if>
+            <if test="floorNo != null">#{floorNo},</if>
+            <if test="locationDetail != null and locationDetail != ''">#{locationDetail},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="status != null">#{status},</if>
+            <if test="assigneeId != null">#{assigneeId},</if>
+            <if test="dispatcherId != null">#{dispatcherId},</if>
+            <if test="dispatchTime != null">#{dispatchTime},</if>
+            <if test="acceptTime != null">#{acceptTime},</if>
+            <if test="repairResult != null">#{repairResult},</if>
+            <if test="repairFinishTime != null">#{repairFinishTime},</if>
+            <if test="completedTime != null">#{completedTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRepairOrder" parameterType="RepairOrder">
+        update repair_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+            <if test="reporterId != null">reporter_id = #{reporterId},</if>
+            <if test="contactPhone != null and contactPhone != ''">contact_phone = #{contactPhone},</if>
+            <if test="reportedItemName != null and reportedItemName != ''">reported_item_name = #{reportedItemName},</if>
+            <if test="faultType != null and faultType != ''">fault_type = #{faultType},</if>
+            <if test="areaId != null">area_id = #{areaId},</if>
+            <if test="floorNo != null">floor_no = #{floorNo},</if>
+            <if test="locationDetail != null and locationDetail != ''">location_detail = #{locationDetail},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="assigneeId != null">assignee_id = #{assigneeId},</if>
+            <if test="dispatcherId != null">dispatcher_id = #{dispatcherId},</if>
+            <if test="dispatchTime != null">dispatch_time = #{dispatchTime},</if>
+            <if test="acceptTime != null">accept_time = #{acceptTime},</if>
+            <if test="repairResult != null">repair_result = #{repairResult},</if>
+            <if test="repairFinishTime != null">repair_finish_time = #{repairFinishTime},</if>
+            <if test="completedTime != null">completed_time = #{completedTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+            and reporter_id = #{reporterId}
+            and status in ('0', '1')
+    </update>
+    <update id="dispatchRepairOrder" parameterType="RepairOrder">
+        update repair_order
+        set assignee_id = #{assigneeId},
+            dispatcher_id = #{dispatcherId},
+            dispatch_time = #{dispatchTime},
+            status = '1',
+            accept_time = #{acceptTime},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where id = #{id}
+          and status = '0'
+    </update>
+    <update id="reassignOrder">
+        update repair_order
+        set assignee_id = #{order.assigneeId},
+            dispatcher_id = #{order.dispatcherId},
+            dispatch_time = #{order.dispatchTime},
+            status = '1',
+            accept_time = null,
+            update_by = #{order.updateBy},
+            update_time = #{order.updateTime}
+        where id = #{order.id}
+          and status in ('1', '2')
+          and status = #{beforeStatus}
+          and assignee_id = #{beforeAssigneeId}
+    </update>
+    <update id="rejectOrder">
+        update repair_order
+        set status = '6',
+            accept_time = null,
+            update_by = #{updateBy},
+            update_time = #{updateTime},
+            remark = #{remark}
+        where id = #{id}
+          and status='0'
+    </update>
+    <update id="reopenOrder">
+        update repair_order
+        set status = '2',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where id = #{id}
+          and reporter_id = #{reporterId}
+          and status = '3'
+    </update>
+
+    <update id="confirmOrder">
+        update repair_order
+        set status = '4',
+            completed_time = #{completedTime},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where id = #{id}
+          and reporter_id = #{reporterId}
+          and status = '3'
+    </update>
+    <update id="acceptOrder">
+        update repair_order
+        set status = '2',
+            accept_time = #{acceptTime},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where id = #{id}
+          and assignee_id = #{assigneeId}
+          and status = '1'
+    </update>
+    <update id="completeOrder">
+        update repair_order
+        set status = '3',
+            repair_result = #{repairResult},
+            repair_finish_time = #{repairFinishTime},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where id = #{id}
+          and assignee_id = #{assigneeId}
+          and status = '2'
+    </update>
+
+    <delete id="deleteRepairOrderById" parameterType="Long">
+        delete from repair_order where id = #{id}
+    </delete>
+
+    <delete id="deleteRepairOrderByIds" parameterType="String">
+        delete from repair_order where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

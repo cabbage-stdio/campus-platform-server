@@ -41,4 +41,28 @@ public class CacheConstants
      * 登录账户密码错误次数 redis key
      */
     public static final String PWD_ERR_CNT_KEY = "pwd_err_cnt:";
+
+    /**
+     * 修复技人员缓存 key
+     */
+    public static final String REPAIR_TECHNICIAN_KEY = "campus:user:repairtechnician:";
+
+    /**
+     * 校园区域缓存 key
+     */
+    public static final String AREA_KEY = "campus:area:";
+
+    /**
+     * 设备型号缓存 key
+     */
+    public static final String REPAIR_DEVICE_MODEL_KEY = "campus:repair:device:model:";
+
+    /**
+     * 设备缓存 key
+     */
+    public static final String REPAIR_DEVICE_KEY = "campus:repair:device:";
+
+    public static final String SEAT_KEY = "campus:seat:";
+
+
 }
