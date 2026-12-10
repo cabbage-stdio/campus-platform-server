@@ -1,0 +1,13 @@
+flowchart LR
+    U["学生 / 教师 / 管理员 / 维修人员"] --> W["Vue 3 前端"]
+    W -->|HTTP + Bearer Token| A["ruoyi-admin / Controller"]
+    A --> F["ruoyi-framework / 认证与权限"]
+    A --> C["ruoyi-campus / Service 与业务事务"]
+    A --> S["ruoyi-system / 用户角色菜单"]
+    C --> M["MyBatis Mapper / XML"]
+    S --> M
+    M --> DB[("MySQL")]
+    F --> R[("Redis / 登录态")]
+    C --> R
+    A --> O["阿里云 OSS / 图片"]
+    Q["ruoyi-quartz / 座位定时任务"] --> C

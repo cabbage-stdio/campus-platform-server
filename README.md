@@ -21,21 +21,9 @@
 
 ## 架构
 
-```mermaid
-flowchart LR
-    U[学生 / 教师 / 管理员 / 维修人员] --> W[Vue 3 前端]
-    W -->|HTTP + Bearer Token| A[ruoyi-admin / Controller]
-    A --> F[ruoyi-framework / 认证与权限]
-    A --> C[ruoyi-campus / Service 与业务事务]
-    A --> S[ruoyi-system / 用户角色菜单]
-    C --> M[MyBatis Mapper / XML]
-    S --> M
-    M --> DB[(MySQL)]
-    F --> R[(Redis / 登录态)]
-    C --> R
-    A --> O[阿里云 OSS / 图片]
-    Q[ruoyi-quartz / 座位定时任务] --> C
-```
+![校园平台后端架构](docs/architecture.svg)
+
+[查看可编辑的 Mermaid 源文件](docs/architecture.mmd)。架构图以 SVG 直接展示，无需在线图表渲染。
 
 预约采用主单、时段明细、座位占用三层记录。单个时段签退或超时只释放对应占用；工单流转在事务中记录状态和业务日志。数据库唯一约束用于预约冲突兜底，部署时必须核验实际业务库索引。
 
