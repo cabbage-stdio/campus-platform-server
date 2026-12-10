@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.campus.mapper.StatisticsMapper">
+
+    <select id="selectOrderTrend" resultType="com.ruoyi.campus.vo.TrendCountVO">
+        select
+            DATE_FORMAT(create_time, #{dateFormat}) as period,
+            count(*) as count
+        from repair_order
+        where create_time &gt;= #{startDate}
+        and create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+        group by period
+        order by period
+    </select>
+
+    <select id="selectOrderCount" resultType="long">
+        select count(*) as totalOrders from repair_order where create_time &gt;= #{startDate} and create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+    </select>
+    <select id="selectOrderStatusCount" resultType="com.ruoyi.campus.vo.StatusCountVO">
+        select
+            status,
+            count(*) as count
+        from repair_order
+        where create_time &gt;= #{startDate}
+        and create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+        group by status
+        order by status
+    </select>
+    <select id="selectBookingCount" resultType="java.lang.Long">
+        select count(*) as totalBookingCount from seat_booking where create_time &gt;= #{startDate} and create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+    </select>
+    <select id="selectCancelledBookingCount" resultType="java.lang.Long">
+        select count(*) as totalCancelledBookingCount from seat_booking where create_time &gt;= #{startDate} and create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY) and status = '1'
+    </select>
+    <select id="selectBookingItemCount" resultType="java.lang.Long">
+        select count(*) as totalBookingItemCount from seat_booking_item i inner join seat_booking b on b.id = i.booking_id where b.create_time &gt;= #{startDate} and b.create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+    </select>
+    <select id="selectBookingTrend" resultType="com.ruoyi.campus.vo.TrendCountVO">
+        select
+            DATE_FORMAT(create_time, #{dateFormat}) as period,
+            count(*) as count
+        from seat_booking
+        where create_time &gt;= #{startDate}
+        and create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+        group by period
+        order by period
+    </select>
+    <select id="selectBookingItemStatusCount" resultType="com.ruoyi.campus.vo.StatusCountVO">
+        select
+            i.status,
+            count(*) as count
+        from seat_booking_item i
+        inner join seat_booking b on b.id = i.booking_id
+        where b.create_time &gt;= #{startDate}
+        and b.create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+        group by i.status
+        order by i.status
+</select>
+</mapper>

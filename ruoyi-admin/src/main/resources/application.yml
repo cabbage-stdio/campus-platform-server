@@ -126,6 +126,10 @@ springdoc:
       display-name: '测试模块'
       paths-to-match: '/**'
       packages-to-scan: com.ruoyi.web.controller.tool
+    - group: 'campus'
+      display-name: '校园业务'
+      paths-to-match: '/campus/**'
+      packages-to-scan: com.ruoyi.web.controller.campus
 
 # 防盗链配置
 referer:
@@ -148,3 +152,4 @@ aliyun:
     region: cn-beijing
     endpoint: https://oss-cn-beijing.aliyuncs.com
     bucket: campus-platform-server
+    public-url: https://campus-platform-server.oss-cn-beijing.aliyuncs.com

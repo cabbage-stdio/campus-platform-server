@@ -45,8 +45,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectRepairOrderLogVo"/>
         where order_id = #{orderId}
         and action_type = #{actionType}
-        order by create_time desc
+        ORDER BY create_time DESC, id DESC
         limit 1
+    </select>
+    <select id="selectRepairOrderLogListByOrderId" resultType="com.ruoyi.campus.domain.RepairOrderLog">
+        <include refid="selectRepairOrderLogVo"/>
+        where order_id = #{orderId}
+        ORDER BY create_time DESC, id DESC
     </select>
 
     <insert id="insertRepairOrderLog" parameterType="RepairOrderLog" useGeneratedKeys="true" keyProperty="id">

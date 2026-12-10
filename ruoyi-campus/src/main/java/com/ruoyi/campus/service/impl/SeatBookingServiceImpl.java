@@ -85,19 +85,6 @@ public class SeatBookingServiceImpl implements ISeatBookingService
     }
 
     /**
-     * 新增座位预约
-     * 
-     * @param seatBooking 座位预约
-     * @return 结果
-     */
-    @Override
-    public int insertSeatBooking(SeatBooking seatBooking)
-    {
-        seatBooking.setCreateTime(DateUtils.getNowDate());
-        return seatBookingMapper.insertSeatBooking(seatBooking);
-    }
-
-    /**
      * 修改座位预约
      * 
      * @param seatBooking 座位预约
@@ -195,7 +182,7 @@ public class SeatBookingServiceImpl implements ISeatBookingService
         seatBooking.setUpdateBy(username);
         int insertSeatBooking = seatBookingMapper.insertSeatBooking(seatBooking);
         if(insertSeatBooking != 1)
-            throw new ServiceException("预约主表创建失败");
+            throw new ServiceException("预约失败");
 
 
         //创建预约详情时段列表
@@ -235,7 +222,7 @@ public class SeatBookingServiceImpl implements ISeatBookingService
         }
         int insertSeatBookingItems = seatBookingItemMapper.insertSeatBookingItemBatch(seatBookingItems);
         if(insertSeatBookingItems != seatBookingItems.size())
-            throw new ServiceException("预约详情时段创建失败");
+            throw new ServiceException("预约失败");
 
 
 
@@ -258,7 +245,7 @@ public class SeatBookingServiceImpl implements ISeatBookingService
             int insertSeatSlotOccupancys = seatSlotOccupancyMapper.insertSeatSlotOccupancyBatch(seatSlotOccupancies);
 
             if(insertSeatSlotOccupancys != seatSlotOccupancies.size())
-                throw new ServiceException("座位占用信息创建失败");
+                throw new ServiceException("预约失败");
         } catch (DuplicateKeyException e) {
             throw new ServiceException("预约冲突，该座位已被预约或你已有同时段预约");
         }
@@ -267,7 +254,7 @@ public class SeatBookingServiceImpl implements ISeatBookingService
     }
 
     /**
-     * 获取座位预约信息
+     * 获取楼层座位占用情况
      *
      * @param seatBookingListDTO 座位预约查询信息
      * @return 座位预约信息
@@ -427,6 +414,7 @@ public class SeatBookingServiceImpl implements ISeatBookingService
      * @param adminOperation
      * @return
      */
+
     private int cancelBookingInternal(
             Long bookingId, String reason, boolean adminOperation) {
         SeatBooking booking = seatBookingMapper.selectSeatBookingById(bookingId);
@@ -547,6 +535,11 @@ public class SeatBookingServiceImpl implements ISeatBookingService
         return row;
     }
 
+    /**
+     * 预约签退
+     * @param itemId
+     * @return
+     */
     @Override
     @Transactional
     public int checkOut(Long itemId) {

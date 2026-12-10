@@ -10,6 +10,7 @@ import com.ruoyi.campus.dto.*;
 import com.ruoyi.campus.mapper.RepairOrderAttachmentMapper;
 import com.ruoyi.campus.mapper.RepairOrderLogMapper;
 import com.ruoyi.campus.vo.RepairOrderDetailVO;
+import com.ruoyi.campus.vo.RepairOrderLogVO;
 import com.ruoyi.campus.vo.RepairTechnicianVO;
 import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.exception.ServiceException;
@@ -119,6 +120,14 @@ public class RepairOrderServiceImpl implements IRepairOrderService
         repairOrderDetailVO.setReportImages(reportImages);
         repairOrderDetailVO.setRepairImages(repairImages);
         repairOrderDetailVO.setFeedbackImages(feedbackImages);
+
+        List<RepairOrderLog> logs = repairOrderLogMapper.selectRepairOrderLogListByOrderId(orderId);
+        List<RepairOrderLogVO> logVO = logs.stream().map(log -> {
+            RepairOrderLogVO vo = new RepairOrderLogVO();
+            BeanUtils.copyProperties(log, vo);
+            return vo;
+        }).toList();
+        repairOrderDetailVO.setLogs(logVO);
 
         return repairOrderDetailVO;
     }

@@ -28,6 +28,14 @@ public interface RepairOrderLogMapper
     public List<RepairOrderLog> selectRepairOrderLogList(RepairOrderLog repairOrderLog);
 
     /**
+     * 根据工单ID查询报修工单流转记录列表
+     *
+     * @param orderId 工单ID
+     * @return 报修工单流转记录集合
+     */
+    public List<RepairOrderLog> selectRepairOrderLogListByOrderId(Long orderId);
+
+    /**
      * 新增报修工单流转记录
      * 
      * @param repairOrderLog 报修工单流转记录

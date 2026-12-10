@@ -35,14 +35,6 @@ public interface ISeatBookingService
     public List<SeatBookingVO> selectSeatBookingList(SeatBookingQueryDTO seatBookingQueryDTO);
 
     /**
-     * 新增座位预约
-     * 
-     * @param seatBooking 座位预约
-     * @return 结果
-     */
-    public int insertSeatBooking(SeatBooking seatBooking);
-
-    /**
      * 修改座位预约
      * 
      * @param seatBooking 座位预约

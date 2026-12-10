@@ -2,6 +2,7 @@ package com.ruoyi.campus.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.campus.domain.RepairOrder;
+import com.ruoyi.campus.domain.RepairOrderLog;
 import lombok.Data;
 
 import java.util.Date;
@@ -40,4 +41,7 @@ public class RepairOrderDetailVO extends RepairOrder {
 
     /** 最近一次未修好反馈的图片地址 */
     private List<String> feedbackImages;
+
+    /** 日志列表 */
+    private List<RepairOrderLogVO> logs;
 }
